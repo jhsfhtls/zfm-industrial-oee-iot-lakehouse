@@ -1,0 +1,53 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: zfm-suframa-pin-ledger
+name: Suframa PIN 120d & PPB Compliance Ledger Contract
+version: 1.0.0
+status: active
+domain: zfm_tax_compliance
+tags:
+  - suframa-pin
+  - ppb
+  - decimal-18-4
+  - synthetic-99xxxxxx
+schema:
+  - name: stg_zfm_pin_ledger
+    physicalType: table
+    properties:
+      - name: nfe_access_key
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          pattern: "^[0-9]{44}$"
+      - name: supplier_cnpj
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          pattern: "^99[0-9]{12}$"
+      - name: nfe_issue_date
+        logicalType: date
+        required: true
+      - name: pin_status
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          enum: [PIN_GERADO, AGUARDANDO_VISTORIA, PIN_VISTORIADO, PIN_INTERNADO, CANCELADO]
+      - name: icms_exempt_brl
+        logicalType: number
+        physicalType: DECIMAL(18,4)
+        required: true
+      - name: ipi_exempt_brl
+        logicalType: number
+        physicalType: DECIMAL(18,4)
+        required: true
+      - name: pis_cofins_exempt_brl
+        logicalType: number
+        physicalType: DECIMAL(18,4)
+        required: true
+      - name: bom_sku
+        logicalType: string
+        required: true
+quality:
+  - type: custom
+    description: All synthetic supplier CNPJs must start with 99 to comply with POP_T_154.
+    rule: "LEFT(supplier_cnpj, 2) = '99'"

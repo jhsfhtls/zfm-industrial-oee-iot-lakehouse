@@ -1,0 +1,58 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: zfm-sparkplug-telemetry-bronze
+name: Sparkplug B v3.0 Telemetry Bronze Contract
+version: 1.0.0
+status: active
+domain: industrial_ot_it
+tags:
+  - purdue-dmz-outbound-only
+  - sparkplug-b-v3
+  - opc-ua
+schema:
+  - name: bronze_sparkplug_events
+    physicalType: parquet
+    properties:
+      - name: edge_node_id
+        logicalType: string
+        required: true
+      - name: device_id
+        logicalType: string
+        required: true
+      - name: msg_type
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          enum: [NBIRTH, DBIRTH, NDATA, DDATA, NDEATH, DDEATH]
+          forbiddenValues: [NCMD, DCMD]
+      - name: bd_seq
+        logicalType: integer
+        required: true
+        logicalTypeOptions:
+          minimum: 0
+      - name: msg_seq
+        logicalType: integer
+        required: true
+        logicalTypeOptions:
+          minimum: 0
+          maximum: 255
+      - name: event_ts_utc
+        logicalType: timestamp
+        required: true
+      - name: opcua_node_id
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          pattern: "^ns=2;s=PIM_MANAUS\\.[A-Z0-9_]+\\.[A-Z0-9_]+\\.[A-Za-z0-9_]+$"
+      - name: metrics_json
+        logicalType: string
+        required: true
+      - name: payload_sha256
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          pattern: "^[a-f0-9]{64}$"
+quality:
+  - type: custom
+    description: Outbound-only Purdue L3.5 DMZ forbids NCMD and DCMD inbound commands.
+    rule: "msg_type NOT IN ('NCMD', 'DCMD')"

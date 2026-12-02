@@ -1,0 +1,4 @@
+shift_id,shift_name,timezone,start_local,end_local,total_shift_sec,planned_down_sec,planned_busy_sec
+T1,Turno_Manha,America/Manaus,06:00:00,14:00:00,28800,1800,27000
+T2,Turno_Tarde,America/Manaus,14:00:00,22:00:00,28800,1800,27000
+T3,Turno_Noite,America/Manaus,22:00:00,06:00:00,28800,2400,26400

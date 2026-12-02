@@ -1,0 +1,5 @@
+bom_sku,workcenter_family,workcenter_id,edge_node_id,device_id,ideal_cycle_time_sec,required_ppb_stage,max_scrap_tolerance_ratio,daily_avg_consumption_units
+SKU_PIM_PCB_A1,SMT_PICK_PLACE,SMT_01,edge_pim_01,smt_01,4.5000,SMT_MOUNTED,0.0150,4800
+SKU_PIM_PCB_A1,WAVE_SOLDERING,WAVE_01,edge_pim_01,wave_01,6.0000,WAVE_SOLDERED,0.0100,4800
+SKU_PIM_HOUSING_B2,INJECTION_MOLDING,INJ_01,edge_pim_02,inj_01,18.0000,INJECTION_MOLDED,0.0250,2400
+SKU_PIM_MOD_C3,QA_TEST_BENCH,QA_01,edge_pim_01,qa_01,12.0000,QA_TESTED,0.0080,3200

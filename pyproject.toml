@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zfm-industrial-oee-iot-lakehouse"
+version = "0.1.0"
+description = "ZFM Industrial OEE IoT Lakehouse: OT/IT Purdue DMZ, Sparkplug B v3.0, ISO 22400, Amazon Fluvial Logistics & Suframa PIN/PPB Compliance."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "dbt-core==1.9.2",
+    "dbt-duckdb==1.9.2",
+    "duckdb==2.0.0",
+    "fastapi==0.162.2",
+    "httpx==0.28.1",
+    "pyarrow==26.0.1",
+    "pydantic==2.14.3",
+    "PyYAML==6.0.3",
+    "sqlglot==30.33.0",
+    "typer==0.29.3",
+    "uvicorn==0.54.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis==6.170.27",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "live: executes live smoke checks against external integrations",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

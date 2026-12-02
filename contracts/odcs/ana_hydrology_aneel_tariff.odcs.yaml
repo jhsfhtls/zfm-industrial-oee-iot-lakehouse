@@ -1,0 +1,48 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: zfm-ana-hydrology-aneel-tariff
+name: ANA River Hydrology & ANEEL TOU Tariff Contract
+version: 1.0.0
+status: active
+domain: external_public_enrichment
+tags:
+  - ana-snirh
+  - aneel-ons
+  - decimal-18-4
+schema:
+  - name: stg_ana_river_levels
+    physicalType: table
+    properties:
+      - name: station_code
+        logicalType: string
+        required: true
+      - name: river_name
+        logicalType: string
+        required: true
+      - name: observation_date
+        logicalType: date
+        required: true
+      - name: level_meters
+        logicalType: number
+        physicalType: DECIMAL(10,2)
+        required: true
+      - name: draft_restriction_flag
+        logicalType: boolean
+        required: true
+  - name: stg_aneel_tariffs
+    physicalType: table
+    properties:
+      - name: tariff_period
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          enum: [PONTA, FORA_PONTA]
+      - name: tariff_flag
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          enum: [VERDE, AMARELA, VERMELHA_P1, VERMELHA_P2]
+      - name: brl_per_kwh
+        logicalType: number
+        physicalType: DECIMAL(18,4)
+        required: true
