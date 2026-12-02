@@ -110,9 +110,13 @@ def test_repo_hygiene_encoding_and_stateless_boundary() -> None:
     """Enforce UTF-8 zero-BOM, LF newlines, zero .env, and zero real-data markers."""
     assert not list(REPO_ROOT.glob(".env*"))
     for path in REPO_ROOT.rglob("*"):
-        if any(part in {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache"} for part in path.parts):
+        if any(
+            part in {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "target", "dbt_packages", "logs"}
+            or part.endswith(".egg-info")
+            for part in path.parts
+        ):
             continue
-        if not path.is_file() or path.suffix.lower() not in TEXT_EXTENSIONS:
+        if path.name == ".user.yml" or not path.is_file() or path.suffix.lower() not in TEXT_EXTENSIONS:
             continue
         raw = path.read_bytes()
         assert not raw.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM detected in {path}"
