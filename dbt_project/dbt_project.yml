@@ -1,0 +1,26 @@
+name: "zfm_industrial_oee"
+version: "0.1.0"
+config-version: 2
+
+profile: "zfm_industrial_oee"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests/singular"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  bronze_dir: "../data/bronze"
+  reference_dir: "../data/reference"
+  ttl_seconds: 180
+  tariff_flag: "VERDE"
+
+models:
+  zfm_industrial_oee:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: incremental
+    marts:
+      +materialized: table

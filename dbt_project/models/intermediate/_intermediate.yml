@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: int_sparkplug_seq_unwrapped
+    description: Unwraps modular Sparkplug seq (0..255) and flags stale orphan NDEATH envelopes.
+    columns:
+      - name: event_pk
+        description: Primary key inherited from stg_sparkplug_events.
+        tests: [not_null, unique]
+      - name: seq_monotonic
+        description: Unwrapped monotonic sequence counter per session.
+        tests: [not_null]
+      - name: is_orphan_ndeath
+        description: True when NDEATH bd_seq is older than active_bd_seq.
+        tests: [not_null]
+
+  - name: int_machine_state_intervals
+    description: Silver state intervals converting NDEATH/DDEATH/TTL blackouts to COMM_LOSS_UNACCOUNTED.
+    columns:
+      - name: interval_pk
+        description: Primary key for each state interval.
+        tests: [not_null, unique]
+      - name: effective_state
+        description: Effective machine state after NDEATH and TTL blackout enforcement.
+        tests: [not_null]
+      - name: energy_cost_brl
+        description: Interval energy cost in BRL computed as DECIMAL(18,4).
+        tests: [not_null]

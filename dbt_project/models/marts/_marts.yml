@@ -1,0 +1,190 @@
+version: 2
+
+models:
+  - name: dim_workcenter
+    description: ZFM workcenter dimension with ideal cycle times and PPB stage requirements.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: workcenter_id
+        data_type: VARCHAR
+        description: Canonical workcenter identifier.
+        tests: [not_null, unique]
+      - name: workcenter_family
+        data_type: VARCHAR
+        description: Workcenter equipment family.
+      - name: edge_node_id
+        data_type: VARCHAR
+        description: Assigned Sparkplug edge node identifier.
+      - name: device_id
+        data_type: VARCHAR
+        description: Assigned Sparkplug device identifier.
+      - name: bom_sku
+        data_type: VARCHAR
+        description: Associated BOM SKU identifier.
+      - name: ideal_cycle_time_sec
+        data_type: DOUBLE
+        description: Nominal ideal cycle time in seconds per unit.
+      - name: required_ppb_stage
+        data_type: VARCHAR
+        description: Mandatory PPB manufacturing stage executed on this workcenter.
+      - name: max_scrap_tolerance_ratio
+        data_type: DECIMAL(18, 4)
+        description: Maximum allowed technical scrap tolerance ratio.
+      - name: daily_avg_consumption_units
+        data_type: BIGINT
+        description: Average daily component consumption in units.
+
+  - name: dim_shift
+    description: PIM Manaus three-shift calendar dimension.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: shift_id
+        data_type: VARCHAR
+        description: Shift identifier (T1, T2, T3).
+        tests: [not_null, unique]
+      - name: shift_name
+        data_type: VARCHAR
+        description: Human-readable shift name.
+      - name: timezone
+        data_type: VARCHAR
+        description: IANA timezone (America/Manaus).
+      - name: total_shift_sec
+        data_type: BIGINT
+        description: Total nominal shift duration in seconds.
+      - name: planned_down_sec
+        data_type: BIGINT
+        description: Planned downtime duration in seconds.
+      - name: planned_busy_sec
+        data_type: BIGINT
+        description: Planned busy time in seconds.
+
+  - name: fct_oee_shift_iso22400
+    description: Gold ISO 22400-2 shift OEE, TEEP, DQ_SPEED_ANOMALY, and DECIMAL(18,4) energy cost fact.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: shift_date
+        data_type: DATE
+        description: Manaus local shift date.
+        tests: [not_null]
+      - name: shift_id
+        data_type: VARCHAR
+        description: Shift identifier.
+        tests: [not_null]
+      - name: workcenter_id
+        data_type: VARCHAR
+        description: Workcenter identifier.
+        tests: [not_null]
+      - name: edge_node_id
+        data_type: VARCHAR
+        description: Sparkplug edge node identifier.
+      - name: device_id
+        data_type: VARCHAR
+        description: Sparkplug device identifier.
+      - name: total_shift_sec
+        data_type: BIGINT
+        description: Total shift duration (PDT + PBT) in seconds.
+      - name: planned_down_sec
+        data_type: BIGINT
+        description: Planned downtime (PDT) in seconds.
+      - name: planned_busy_sec
+        data_type: BIGINT
+        description: Planned busy time (PBT) in seconds.
+      - name: operating_sec
+        data_type: BIGINT
+        description: Effective operating time (OT) in seconds.
+      - name: unplanned_down_sec
+        data_type: BIGINT
+        description: Unplanned downtime (UDT) in seconds.
+      - name: comm_loss_unaccounted_sec
+        data_type: BIGINT
+        description: Unaccounted blackout time from NDEATH or TTL gaps.
+      - name: good_count
+        data_type: BIGINT
+        description: First-pass good units produced.
+      - name: scrap_count
+        data_type: BIGINT
+        description: Scrapped units produced.
+      - name: rework_count
+        data_type: BIGINT
+        description: Reworked units produced.
+      - name: produced_count
+        data_type: BIGINT
+        description: Total units produced (good + scrap + rework).
+      - name: ideal_cycle_time_sec
+        data_type: DOUBLE
+        description: Ideal cycle time per unit in seconds.
+      - name: availability
+        data_type: DOUBLE
+        description: ISO 22400 Availability (OT / PBT).
+      - name: performance_raw
+        data_type: DOUBLE
+        description: Uncapped ISO 22400 Performance ratio.
+      - name: performance_capped_100
+        data_type: DOUBLE
+        description: Performance capped at 1.0 alongside raw metric.
+      - name: dq_speed_anomaly
+        data_type: BOOLEAN
+        description: True when performance_raw exceeds 1.0.
+      - name: quality
+        data_type: DOUBLE
+        description: ISO 22400 First-Pass Yield quality ratio.
+      - name: oee_raw
+        data_type: DOUBLE
+        description: Overall Equipment Effectiveness (A * P_raw * Q).
+      - name: teep
+        data_type: DOUBLE
+        description: Total Effective Equipment Performance.
+      - name: kwh_consumed
+        data_type: DECIMAL(18, 4)
+        description: Total electricity consumed in kWh.
+      - name: energy_cost_brl
+        data_type: DECIMAL(18, 4)
+        description: Total ANEEL TOU energy cost in BRL.
+      - name: energy_cost_per_good_unit_brl
+        data_type: DECIMAL(18, 4)
+        description: Energy cost per good unit in BRL.
+
+  - name: fct_machine_downtime_mtbf
+    description: Gold reliability fact reporting failure counts, MTBF, and MTTR per workcenter.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: shift_date
+        data_type: DATE
+        description: Manaus local shift date.
+        tests: [not_null]
+      - name: workcenter_id
+        data_type: VARCHAR
+        description: Workcenter identifier.
+        tests: [not_null]
+      - name: edge_node_id
+        data_type: VARCHAR
+        description: Sparkplug edge node identifier.
+      - name: device_id
+        data_type: VARCHAR
+        description: Sparkplug device identifier.
+      - name: failure_count
+        data_type: BIGINT
+        description: Count of transitions into unplanned downtime.
+      - name: total_operating_sec
+        data_type: BIGINT
+        description: Total operating time in seconds.
+      - name: total_repair_sec
+        data_type: BIGINT
+        description: Total unplanned downtime repair duration in seconds.
+      - name: comm_loss_sec
+        data_type: BIGINT
+        description: Total telemetry blackout duration in seconds.
+      - name: mtbf_sec
+        data_type: DOUBLE
+        description: Mean Time Between Failures in seconds.
+      - name: mttr_sec
+        data_type: DOUBLE
+        description: Mean Time To Repair in seconds.
