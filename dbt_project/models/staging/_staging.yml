@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_sparkplug_events
+    description: Typed Sparkplug B v3.0 Bronze telemetry with Manaus shift and ANEEL TOU period.
+    columns:
+      - name: event_pk
+        description: Deterministic primary key per deduplicated Sparkplug frame.
+        tests: [not_null, unique]
+      - name: edge_node_id
+        description: Sparkplug edge node identifier.
+        tests: [not_null]
+      - name: device_id
+        description: Sparkplug device identifier.
+        tests: [not_null]
+      - name: msg_type
+        description: Outbound Sparkplug message type.
+        tests: [not_null]
+      - name: shift_id
+        description: Manaus shift identifier (T1, T2, T3).
+        tests: [not_null]
+      - name: kwh_total
+        description: Cumulative energy meter reading in DECIMAL(18,4).
+        tests: [not_null]
+
+  - name: stg_aneel_tariffs
+    description: ANEEL time-of-use electricity tariffs for Manaus industrial grid.
+    columns:
+      - name: tariff_id
+        description: Unique tariff row identifier.
+        tests: [not_null, unique]
+      - name: tariff_period
+        description: TOU period (PONTA or FORA_PONTA).
+        tests: [not_null]
+      - name: tariff_flag
+        description: ANEEL tariff flag (VERDE, AMARELA, VERMELHA_P1, VERMELHA_P2).
+        tests: [not_null]
+      - name: brl_per_kwh
+        description: Tariff rate in BRL per kWh in DECIMAL(18,4).
+        tests: [not_null]

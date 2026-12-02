@@ -1,0 +1,7 @@
+zfm_industrial_oee:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('ZIO_DUCKDB_PATH', '../data/gold/zfm_oee.duckdb') }}"
+      threads: 4
