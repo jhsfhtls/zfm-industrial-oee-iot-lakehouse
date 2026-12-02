@@ -15,6 +15,7 @@ vars:
   reference_dir: "../data/reference"
   ttl_seconds: 180
   tariff_flag: "VERDE"
+  as_of_date: "2026-12-01"
 
 models:
   zfm_industrial_oee:

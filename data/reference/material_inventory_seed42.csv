@@ -1,0 +1,4 @@
+bom_sku,material_name,warehouse_stock_units,in_transit_units,daily_avg_consumption_units,daily_consumption_stddev,service_level_z
+SKU_PIM_PCB_A1,Control_PCB_Assembly,120000,45000,4800,420.0,2.33
+SKU_PIM_HOUSING_B2,ABS_Polymer_Housing,25000,18000,2400,210.0,2.33
+SKU_PIM_MOD_C3,RF_Transceiver_Module,210000,30000,3200,280.0,2.33
