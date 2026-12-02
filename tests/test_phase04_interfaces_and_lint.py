@@ -78,7 +78,7 @@ def test_api_and_mcp_security_boundaries(tmp_path: Path) -> None:
     svc = ZfmIndustrialOee(workspace_dir=tmp_path)
     mcp = ZioMcpServer(svc)
     assert mcp.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize"})["result"]["serverInfo"]["name"] == "zio-mcp"
-    assert len(mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]) == 5
+    assert len(mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]) == 6
 
     bad_args = mcp.handle_request(
         {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "zio_oee_summary", "arguments": {"bad": 1}}}

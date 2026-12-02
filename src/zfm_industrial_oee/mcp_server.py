@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from zfm_industrial_oee.exceptions import HumanConfirmationError
 from zfm_industrial_oee.service import ZfmIndustrialOee
 
 _CLOSE_TAG_RE = re.compile(r"</untrusted_data\s*>", re.IGNORECASE)
@@ -18,6 +19,7 @@ MCP_TOOLS = [
     {"name": "zio_downtime_mtbf", "description": "Query Gold MTBF and MTTR reliability metrics.", "inputSchema": {"type": "object", "properties": {"workcenter_id": {"type": "string"}}, "additionalProperties": False}},
     {"name": "zio_fluvial_risk", "description": "Query Amazon drought-adjusted safety stock.", "inputSchema": {"type": "object", "properties": {"risk_status": {"type": "string"}}, "additionalProperties": False}},
     {"name": "zio_pin_compliance", "description": "Query Suframa 120d PIN and PPB compliance.", "inputSchema": {"type": "object", "properties": {"risk_status": {"type": "string"}}, "additionalProperties": False}},
+    {"name": "zio_sre_alerts", "description": "Collect and dispatch SRE incidents (--dry-run default).", "inputSchema": {"type": "object", "properties": {"execute": {"type": "boolean"}, "confirm": {"type": "boolean"}, "max_alerts": {"type": "integer"}}, "additionalProperties": False}},
 ]
 
 
@@ -65,6 +67,8 @@ class ZioMcpServer:
 
         try:
             result = self._dispatch_tool(str(tool_name), args)
+        except HumanConfirmationError as exc:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32003, "message": str(exc)}}
         except ValueError as exc:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": str(exc)}}
 
@@ -78,6 +82,7 @@ class ZioMcpServer:
             "zio_downtime_mtbf": {"workcenter_id"},
             "zio_fluvial_risk": {"risk_status"},
             "zio_pin_compliance": {"risk_status"},
+            "zio_sre_alerts": {"execute", "confirm", "max_alerts"},
         }
         if name not in allowed_keys:
             raise ValueError(f"Unknown tool: {name}")
@@ -92,6 +97,12 @@ class ZioMcpServer:
             return self._svc.downtime_mtbf(workcenter_id=args.get("workcenter_id"))
         if name == "zio_fluvial_risk":
             return self._svc.fluvial_risk(risk_status=args.get("risk_status"))
+        if name == "zio_sre_alerts":
+            return self._svc.sre_alerts(
+                execute=bool(args.get("execute", False)),
+                confirm=bool(args.get("confirm", False)),
+                max_alerts=int(args.get("max_alerts", 10)),
+            )
         return self._svc.pin_compliance(risk_status=args.get("risk_status"))
 
 

@@ -105,6 +105,23 @@ def pin_compliance(
     _emit_json(res) if json_output else typer.echo(str(res))
 
 
+@app.command("sre-alerts")
+def sre_alerts(
+    execute: Annotated[bool, typer.Option("--execute/--dry-run", help="Execute dispatch.")] = False,
+    confirm: Annotated[bool, typer.Option("--confirm", help="Confirm external dispatch.")] = False,
+    max_alerts: Annotated[int, typer.Option("--max-alerts", help="Max alerts per run.")] = 10,
+    workspace: WorkspaceOpt = None,
+    json_output: JsonOpt = True,
+) -> None:
+    """Collect and dispatch idempotent SRE alerts (--dry-run by default)."""
+    try:
+        res = _svc(workspace).sre_alerts(execute=execute, confirm=confirm, max_alerts=max_alerts)
+    except (ZfmOeeError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+    _emit_json(res) if json_output else typer.echo(str(res))
+
+
 @app.command()
 def serve(
     host: Annotated[str, typer.Option("--host", help="Local bind host.")] = "127.0.0.1",
