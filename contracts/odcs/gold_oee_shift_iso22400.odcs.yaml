@@ -1,0 +1,78 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: zfm-gold-oee-shift-iso22400
+name: Gold ISO 22400 Shift OEE & Energy FinOps Contract
+version: 1.0.0
+status: active
+domain: manufacturing_analytics
+tags:
+  - iso-22400-2
+  - contract-enforced
+  - decimal-18-4
+schema:
+  - name: fct_oee_shift_iso22400
+    physicalType: table
+    contractEnforced: true
+    properties:
+      - name: shift_date
+        logicalType: date
+        required: true
+      - name: shift_id
+        logicalType: string
+        required: true
+      - name: workcenter_id
+        logicalType: string
+        required: true
+      - name: total_shift_sec
+        logicalType: integer
+        required: true
+      - name: planned_down_sec
+        logicalType: integer
+        required: true
+      - name: planned_busy_sec
+        logicalType: integer
+        required: true
+      - name: operating_sec
+        logicalType: integer
+        required: true
+      - name: unplanned_down_sec
+        logicalType: integer
+        required: true
+      - name: comm_loss_unaccounted_sec
+        logicalType: integer
+        required: true
+      - name: availability
+        logicalType: number
+        physicalType: DOUBLE
+        required: false
+      - name: performance_raw
+        logicalType: number
+        physicalType: DOUBLE
+        required: false
+      - name: performance_capped_100
+        logicalType: number
+        physicalType: DOUBLE
+        required: false
+      - name: dq_speed_anomaly
+        logicalType: boolean
+        required: true
+      - name: quality
+        logicalType: number
+        physicalType: DOUBLE
+        required: false
+      - name: oee_raw
+        logicalType: number
+        physicalType: DOUBLE
+        required: false
+      - name: teep
+        logicalType: number
+        physicalType: DOUBLE
+        required: false
+      - name: energy_cost_brl
+        logicalType: number
+        physicalType: DECIMAL(18,4)
+        required: true
+quality:
+  - type: custom
+    description: Algebraic OEE identity must hold within 1e-6 when PBT > 0, OT > 0, and Produced > 0.
+    rule: "ABS((availability * performance_raw * quality) - ((good_count * ideal_cycle_time_sec) / planned_busy_sec)) <= 1e-6"
