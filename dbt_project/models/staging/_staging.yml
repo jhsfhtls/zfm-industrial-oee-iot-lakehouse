@@ -38,3 +38,29 @@ models:
       - name: brl_per_kwh
         description: Tariff rate in BRL per kWh in DECIMAL(18,4).
         tests: [not_null]
+
+  - name: stg_ana_river_levels
+    description: ANA/SNIRH river level observations for Rio Negro, Solimoes, and Amazonas.
+    columns:
+      - name: station_code
+        description: ANA gauging station identifier.
+        tests: [not_null]
+      - name: observation_date
+        description: Hydrological observation date.
+        tests: [not_null]
+      - name: level_meters
+        description: River water level in meters.
+        tests: [not_null]
+
+  - name: stg_zfm_pin_ledger
+    description: Synthetic ZFM NF-e and Suframa PIN tax-exemption ledger (99xxxxxx CNPJs).
+    columns:
+      - name: nfe_access_key
+        description: Synthetic 44-digit NF-e access key.
+        tests: [not_null, unique]
+      - name: supplier_cnpj
+        description: Synthetic 14-digit supplier CNPJ with 99xxxxxx prefix.
+        tests: [not_null]
+      - name: pin_status
+        description: Current SIMNAC PIN status.
+        tests: [not_null]

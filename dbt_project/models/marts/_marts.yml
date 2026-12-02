@@ -188,3 +188,120 @@ models:
       - name: mttr_sec
         data_type: DOUBLE
         description: Mean Time To Repair in seconds.
+
+  - name: dim_material_bom
+    description: BOM material inventory dimension with PPB requirements and scrap limits.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: bom_sku
+        data_type: VARCHAR
+        description: Canonical BOM SKU identifier.
+        tests: [not_null, unique]
+      - name: material_name
+        data_type: VARCHAR
+        description: Component description.
+      - name: warehouse_stock_units
+        data_type: BIGINT
+        description: Current warehouse stock in units.
+      - name: in_transit_units
+        data_type: BIGINT
+        description: Units currently in cabotage or barge transit.
+      - name: daily_avg_consumption_units
+        data_type: BIGINT
+        description: Average daily factory consumption in units.
+      - name: daily_consumption_stddev
+        data_type: DOUBLE
+        description: Daily consumption standard deviation.
+      - name: service_level_z
+        data_type: DOUBLE
+        description: Z-score service level factor.
+      - name: required_ppb_stages_count
+        data_type: BIGINT
+        description: Number of mandatory PPB manufacturing stages.
+      - name: max_scrap_tolerance_ratio
+        data_type: DECIMAL(18, 4)
+        description: Maximum allowed BOM scrap ratio.
+
+  - name: fct_fluvial_safety_stock
+    description: Gold Amazon drought-adjusted dynamic safety stock and starvation risk fact.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: bom_sku
+        data_type: VARCHAR
+        description: Canonical BOM SKU identifier.
+        tests: [not_null, unique]
+      - name: material_name
+        data_type: VARCHAR
+        description: Component description.
+      - name: warehouse_stock_units
+        data_type: BIGINT
+        description: Current warehouse stock in units.
+      - name: in_transit_units
+        data_type: BIGINT
+        description: Units currently in transit.
+      - name: daily_avg_consumption_units
+        data_type: BIGINT
+        description: Average daily factory consumption.
+      - name: min_manaus_level_meters
+        data_type: DOUBLE
+        description: Minimum Rio Negro level at Manaus driving lead time adjustment.
+      - name: drought_adjusted_lead_time_days
+        data_type: BIGINT
+        description: Seasonal lead time adjusted for river draft restrictions.
+      - name: ss_dynamic_units
+        data_type: BIGINT
+        description: Dynamic safety stock in units.
+      - name: rop_units
+        data_type: BIGINT
+        description: Reorder point in units.
+      - name: days_of_cover
+        data_type: DOUBLE
+        description: Warehouse stock coverage in days.
+      - name: fluvial_risk_status
+        data_type: VARCHAR
+        description: Line starvation risk classification.
+
+  - name: fct_zfm_pin_ppb_compliance
+    description: Gold Suframa 120-day PIN deadline, tax clawback DECIMAL(18,4), and PPB/scrap audit fact.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: nfe_access_key
+        data_type: VARCHAR
+        description: Synthetic 44-digit NF-e access key.
+        tests: [not_null, unique]
+      - name: supplier_cnpj
+        data_type: VARCHAR
+        description: Synthetic 14-digit supplier CNPJ.
+      - name: bom_sku
+        data_type: VARCHAR
+        description: Associated BOM SKU.
+      - name: nfe_issue_date
+        data_type: DATE
+        description: NF-e issuance date.
+      - name: pin_status
+        data_type: VARCHAR
+        description: Current SIMNAC PIN status.
+      - name: days_elapsed
+        data_type: BIGINT
+        description: Days elapsed since NF-e issuance.
+      - name: days_remaining_120d
+        data_type: BIGINT
+        description: Remaining days before the 120-day Suframa PIN deadline.
+      - name: pin_risk_status
+        data_type: VARCHAR
+        description: Suframa PIN risk classification.
+      - name: ppb_stage_verified
+        data_type: BOOLEAN
+        description: True when all required PPB stages were observed in OT telemetry.
+      - name: scrap_tolerance_ok
+        data_type: BOOLEAN
+        description: True when BOM scrap ratio is within technical tolerance.
+      - name: tax_clawback_exposure_brl
+        data_type: DECIMAL(18, 4)
+        description: Suspended taxes plus 30% penalty exposure in BRL.
