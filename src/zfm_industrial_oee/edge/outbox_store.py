@@ -5,7 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -64,7 +65,7 @@ class EdgeOutboxStore:
     def __init__(self, db_path: Path) -> None:
         self._db_path = db_path.resolve()
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as conn:
+        with self._session() as conn:
             conn.executescript(_SCHEMA_SQL)
 
     def _connect(self) -> sqlite3.Connection:
@@ -75,9 +76,18 @@ class EdgeOutboxStore:
         conn.execute("PRAGMA busy_timeout=5000;")
         return conn
 
+    @contextmanager
+    def _session(self) -> Iterator[sqlite3.Connection]:
+        conn = self._connect()
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
     def get_journal_mode(self) -> str:
         """Return active SQLite journal mode (expected: wal)."""
-        with self._connect() as conn:
+        with self._session() as conn:
             row = conn.execute("PRAGMA journal_mode;").fetchone()
         return str(row[0]).lower() if row else ""
 
@@ -98,7 +108,7 @@ class EdgeOutboxStore:
         batch_hasher = hashlib.sha256()
         inserted = 0
 
-        with self._connect() as conn:
+        with self._session() as conn:
             for payload, raw_json in serialized:
                 batch_hasher.update(raw_json.encode("utf-8"))
                 cur = conn.execute(
@@ -124,7 +134,7 @@ class EdgeOutboxStore:
 
     def read_unflushed(self, consumer_id: str, limit: int = 10000) -> list[OutboxRecord]:
         """Return buffered rows strictly above the consumer's last committed watermark."""
-        with self._connect() as conn:
+        with self._session() as conn:
             wm = conn.execute("SELECT last_flushed_seq FROM flush_watermarks WHERE consumer_id = ?", (consumer_id,)).fetchone()
             last_seq = int(wm["last_flushed_seq"]) if wm else 0
             rows = conn.execute(
@@ -138,7 +148,7 @@ class EdgeOutboxStore:
     def commit_watermark(self, consumer_id: str, last_seq: int) -> None:
         """Advance consumer flush watermark monotonically."""
         now_utc = datetime.now(UTC).isoformat()
-        with self._connect() as conn:
+        with self._session() as conn:
             conn.execute(
                 "INSERT INTO flush_watermarks (consumer_id, last_flushed_seq, updated_at_utc) VALUES (?, ?, ?) "
                 "ON CONFLICT(consumer_id) DO UPDATE SET "
@@ -149,6 +159,6 @@ class EdgeOutboxStore:
 
     def count_rows(self) -> int:
         """Return total deduplicated frames currently stored in edge_outbox."""
-        with self._connect() as conn:
+        with self._session() as conn:
             row = conn.execute("SELECT COUNT(*) AS cnt FROM edge_outbox;").fetchone()
         return int(row["cnt"]) if row else 0

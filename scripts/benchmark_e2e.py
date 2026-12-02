@@ -49,7 +49,7 @@ def run_benchmark(
 
 def main() -> int:
     """CLI entry point printing JSON benchmark summary."""
-    with tempfile.TemporaryDirectory(prefix="zio_bench_") as tmp_dir:
+    with tempfile.TemporaryDirectory(prefix="zio_bench_", ignore_cleanup_errors=True) as tmp_dir:
         res = run_benchmark(Path(tmp_dir))
     print(json.dumps(res, indent=2))
     return 0 if res["sla_passed"] else 1
