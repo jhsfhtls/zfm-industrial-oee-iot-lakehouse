@@ -6,7 +6,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt
 
-from zfm_industrial_oee.exceptions import PrivacyBoundaryError
+from zfm_industrial_oee.exceptions import HumanConfirmationError, PrivacyBoundaryError
 from zfm_industrial_oee.service import ZfmIndustrialOee
 
 
@@ -20,6 +20,16 @@ class IngestRequest(BaseModel):
     run_dbt: StrictBool = True
 
 
+class SreAlertsRequest(BaseModel):
+    """Strict schema for POST /api/v1/sre-alerts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    execute: StrictBool = False
+    confirm: StrictBool = False
+    max_alerts: StrictInt = 10
+
+
 def create_app(service: ZfmIndustrialOee | None = None) -> FastAPI:
     """Create FastAPI application delegating all routes to ZfmIndustrialOee."""
     svc = service or ZfmIndustrialOee()
@@ -27,6 +37,10 @@ def create_app(service: ZfmIndustrialOee | None = None) -> FastAPI:
 
     @api.exception_handler(PrivacyBoundaryError)
     async def _privacy_handler(_: Request, exc: PrivacyBoundaryError) -> JSONResponse:
+        return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+    @api.exception_handler(HumanConfirmationError)
+    async def _confirm_handler(_: Request, exc: HumanConfirmationError) -> JSONResponse:
         return JSONResponse(status_code=403, content={"detail": str(exc)})
 
     @api.exception_handler(ValueError)
@@ -66,5 +80,11 @@ def create_app(service: ZfmIndustrialOee | None = None) -> FastAPI:
     @api.get("/api/v1/pin-compliance")
     def get_pin_compliance(risk_status: str | None = Query(default=None)) -> list[dict[str, object]]:
         return svc.pin_compliance(risk_status=risk_status)
+
+    @api.post("/api/v1/sre-alerts")
+    def post_sre_alerts(req: SreAlertsRequest) -> dict[str, object]:
+        return svc.sre_alerts(
+            execute=req.execute, confirm=req.confirm, max_alerts=req.max_alerts
+        )
 
     return api

@@ -17,6 +17,7 @@ from zfm_industrial_oee.edge import EdgeOutboxStore, PurdueDmzGuard
 from zfm_industrial_oee.gateways import PublicDataGatewayAdapter
 from zfm_industrial_oee.ingestion import BronzeParquetIngestor
 from zfm_industrial_oee.simulator import IndustrialTelemetrySimulator
+from zfm_industrial_oee.sre_bridge import SreAlertDispatcher
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DBT_PROJECT_DIR = REPO_ROOT / "dbt_project"
@@ -188,3 +189,27 @@ class ZfmIndustrialOee:
             params.append(normalized)
         sql += " ORDER BY days_remaining_120d ASC, nfe_access_key ASC"
         return self._query_gold(sql, params)
+
+    def sre_alerts(
+        self,
+        *,
+        execute: bool = False,
+        confirm: bool = False,
+        max_alerts: int = 10,
+    ) -> dict[str, Any]:
+        """Collect Gold SRE incidents and dispatch idempotently (--dry-run default)."""
+        dispatcher = SreAlertDispatcher(
+            self._workspace_dir / "sre_dispatch_ledger.sqlite",
+            max_alerts_per_run=max_alerts,
+        )
+        incidents = dispatcher.collect_incidents(
+            self.downtime_mtbf(),
+            self.fluvial_risk(),
+            self.pin_compliance(),
+        )
+        return dispatcher.dispatch(
+            incidents,
+            execute=execute,
+            confirm=confirm,
+            max_alerts=max_alerts,
+        )

@@ -15,3 +15,7 @@ class PrivacyBoundaryError(ZfmOeeError):
 
 class ContractValidationError(ZfmOeeError):
     """Raised when an ODCS v3.1 contract check fails."""
+
+
+class HumanConfirmationError(ZfmOeeError):
+    """Raised when an external SRE dispatch is attempted without explicit human confirmation."""
